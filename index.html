@@ -108,6 +108,10 @@ h1{position:relative;z-index:1;margin:0;font:700 clamp(84px,21vw,290px)/.84 "Hel
 .tag .n{display:block;margin-top:6px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .tag a{display:inline-block;margin-top:12px;font-size:14px;font-weight:800;color:var(--red);text-decoration:none;border-bottom:1.5px solid rgba(142,14,31,.35)}
 .tag time{position:absolute;top:14px;right:22px;font-size:13px;color:var(--muted)}
+.tag .foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(142,14,31,.2)}
+.state{font-size:13px;font-weight:700}
+.state.good{color:#1f6b4b}.state.wait{color:#9a6b12}.state.bad{color:var(--red)}
+.retry{min-height:36px;padding:0 14px;border:1.5px solid var(--red);border-radius:999px;background:transparent;color:var(--red);font:700 13px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}
 .empty{padding:26px;border:1.5px dashed rgba(142,14,31,.3);border-radius:16px;color:var(--muted);text-align:center;font-size:15px}
 
 /* ---------- footer ---------- */
@@ -300,14 +304,21 @@ let sent = store.get('wl-sent', []), busy = false;
 const say = (txt, k) => { const s = $('#st'); s.textContent = txt; s.className = 'st ' + (k || ''); };
 const normLink = v => { v = v.trim(); if (!v) return ''; if (!/^[a-z]+:\/\//i.test(v) && /^[^\s/]+\.[a-z]{2,}([\/?#].*)?$/i.test(v)) v = 'https://' + v; return v; };
 const fmtD = ts => new Date(ts).toLocaleDateString('sk-SK', {day: 'numeric', month: 'numeric'});
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+/* older entries, or ones still "on the way" when the page was closed, count as delivered */
+sent = sent.map(w => ({...w, id: w.id || newId(), state: w.state === 'fail' ? 'fail' : (w.state === 'pending' && Date.now() - w.at < 3e5) ? 'pending' : 'ok'}));
+const save = () => store.set('wl-sent', sent);
 
 function renderTags(){
   $('#tagsBox').hidden = !sent.length;
-  $('#tags').innerHTML = sent.length ? sent.slice().reverse().map(w => {
+  $('#tags').innerHTML = sent.slice().reverse().map(w => {
     let link = '';
     if (/^https?:\/\/\S+$/i.test(w.link)) { let h = 'odkaz'; try { h = new URL(w.link).hostname.replace(/^www\./, ''); } catch (e) {} link = `<a href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">${esc(h)} ↗</a>`; }
-    return `<li class="tag"><time>${esc(fmtD(w.at))}</time><b>${esc(w.item)}</b>${w.note ? `<span class="n">${esc(w.note)}</span>` : ''}${link}</li>`;
-  }).join('') : '<li class="empty">Zatiaľ nič. Prvé prianie napíš do listu vyššie.</li>';
+    const st = w.state === 'pending' ? '<span class="state wait">Na ceste k Ježiškovi…</span>'
+      : w.state === 'fail' ? `<span class="state bad">Nedoručené</span><button class="retry" type="button" data-retry="${esc(w.id)}">Poslať znova</button>`
+      : '<span class="state good">Doručené</span>';
+    return `<li class="tag"><time>${esc(fmtD(w.at))}</time><b>${esc(w.item)}</b>${w.note ? `<span class="n">${esc(w.note)}</span>` : ''}${link}<div class="foot">${st}</div></li>`;
+  }).join('');
 }
 
 const nameIn = $('#name'), sig = $('#sig');
@@ -315,18 +326,26 @@ nameIn.value = store.get('wl-name', '');
 const syncSig = () => { sig.textContent = nameIn.value.trim(); };
 nameIn.addEventListener('input', syncSig); syncSig();
 
+/* FormSubmit can take over a minute to answer, so wishes are sealed at once and delivered in the background. */
 async function deliver(w){
-  const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 60000);
+  const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 180000);
   try {
-    const r = await fetch(ENDPOINT, {method: 'POST', signal: ctl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-      body: JSON.stringify({
+    const r = await fetch(ENDPOINT, {method: 'POST', signal: ctl.signal, keepalive: true, headers: {Accept: 'application/json'},
+      body: new URLSearchParams({
         _subject: `Vianočné prianie od ${w.name}: ${w.item}`.slice(0, 150),
         _template: 'table',
-        Meno: w.name, Prianie: w.item, Odkaz: w.link || '—', Poznámka: w.note || '—'
+        Meno: w.name, Prianie: w.item, Odkaz: w.link || '—', 'Poznámka': w.note || '—'
       })});
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || ('HTTP ' + r.status));
   } finally { clearTimeout(kill); }
+}
+const setState = (id, state) => { sent = sent.map(x => x.id === id ? {...x, state} : x); save(); renderTags(); };
+function track(p, w){
+  p.then(() => setState(w.id, 'ok'), err => {
+    console.error(err); setState(w.id, 'fail');
+    say(`Prianie „${w.item}“ sa nepodarilo doručiť. Klikni pri ňom na Poslať znova.`, 'err');
+  });
 }
 const asText = w => `Vianočné prianie od ${w.name}: ${w.item}${w.note ? ` (${w.note})` : ''}${w.link ? `\n${w.link}` : ''}`;
 let failed = null;
@@ -337,29 +356,36 @@ $('#copyW').addEventListener('click', async () => {
   catch (e) { window.prompt('Skopíruj si prianie:', txt); }
 });
 
+$('#tags').addEventListener('click', e => {
+  const b = e.target.closest('[data-retry]'); if (!b) return;
+  const w = sent.find(x => x.id === b.dataset.retry); if (!w) return;
+  setState(w.id, 'pending'); say('');
+  track(deliver(w), w);
+});
+
 f.addEventListener('submit', async e => {
   e.preventDefault();
   if (busy) return;
   const name = nameIn.value.trim(), item = $('#item').value.trim();
   if (!name) { say('Napíš svoje meno, nech Ježiško vie, komu to nesie.', 'err'); nameIn.focus(); return; }
   if (!item) { say('Napíš, čo si želáš.', 'err'); $('#item').focus(); return; }
-  const w = {name: name.slice(0, 60), item: item.slice(0, 200), link: normLink($('#link').value).slice(0, 600), note: $('#note').value.trim().slice(0, 300), at: Date.now()};
+  const w = {id: newId(), name: name.slice(0, 60), item: item.slice(0, 200), link: normLink($('#link').value).slice(0, 600), note: $('#note').value.trim().slice(0, 300), at: Date.now(), state: 'pending'};
   store.set('wl-name', w.name);
-  busy = true; btn.disabled = true; btnTxt.textContent = 'Odosielam…'; say(''); $('#copyW').hidden = true;
-  const slow = setTimeout(() => say('Ježiško má teraz veľa pošty, ešte chvíľku…'), 5000);
-  try {
-    await deliver(w);
-    sent = [...sent, w]; store.set('wl-sent', sent); renderTags();
+  busy = true; btn.disabled = true; btnTxt.textContent = 'Pečatím…'; say(''); $('#copyW').hidden = true;
+  const p = deliver(w);
+  const first = await Promise.race([p.then(() => 'ok', err => { console.error(err); return 'fail'; }), new Promise(r => setTimeout(() => r('slow'), 6000))]);
+  if (first === 'fail') {
+    failed = w; $('#copyW').hidden = false;
+    say('Nepodarilo sa odoslať. Skontroluj internet a skús to znova, alebo si prianie skopíruj a pošli správou.', 'err');
+  } else {
+    w.state = first === 'ok' ? 'ok' : 'pending';
+    sent = [...sent, w]; save(); renderTags();
+    if (first === 'slow') track(p, w);
     ['item', 'link', 'note'].forEach(id => $('#' + id).value = '');
-    say('Zapečatené a odoslané! Môžeš napísať ďalšie.', 'ok');
+    say(first === 'ok' ? 'Zapečatené a doručené! Môžeš napísať ďalšie.' : 'Zapečatené! List je na ceste k Ježiškovi, môžeš písať ďalšie.', 'ok');
     shake();
     $('#item').focus();
-  } catch (err) {
-    console.error(err);
-    failed = w; $('#copyW').hidden = false;
-    say('Nepodarilo sa odoslať. Skús to znova o chvíľu, alebo si prianie skopíruj a pošli správou.', 'err');
   }
-  clearTimeout(slow);
   busy = false; btn.disabled = false; btnTxt.textContent = 'Zapečatiť a odoslať';
 });
 
