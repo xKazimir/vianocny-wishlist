@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vianočný wishlist</title>
+<meta name="description" content="Napíš Ježiškovi, čo by ti urobilo radosť.">
+<meta property="og:title" content="Vianočný wishlist">
+<meta property="og:description" content="Napíš Ježiškovi, čo by ti urobilo radosť.">
+<meta property="og:image" content="santa.jpg">
+<meta name="theme-color" content="#7a0c1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='15' r='12' fill='%23fbf1e3'/%3E%3Crect x='8' y='25' width='16' height='6' rx='2' fill='%23c89a45'/%3E%3Ccircle cx='16' cy='15' r='12' fill='none' stroke='%23c89a45' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* VOICE: luxurious holiday campaign with a wink — velvet, gold, glass, and a Santa who is clearly a stand-in.
+   IDEA: a snow globe on a velvet stage, then a real letter to Ježiško written on cream paper.
+   PICTURE: the photo sealed inside a glass snow globe with its own swirling snow, in front of a giant "Wishlist".
+   COLOUR and TYPE: deep velvet red, cream paper, metallic gold; Helvetica throughout, big and tight.
+   LAYOUT: full-bleed red stage → snow-drift edge → cream letter (fill-in-the-blank) + gift tags → red footer. */
+:root{
+  --red:#8e0e1f;--red-2:#b3162a;--red-d:#4a0610;--wine:#6d0b18;
+  --cream:#fbf1e3;--paper:#fffaf2;--ink:#3a0a12;--muted:#8a5b60;
+  --gold:#d8b16a;--gold-l:#f3dca0;--gold-d:#8a6421;--pine:#0f3d2e;
+  --metal:linear-gradient(100deg,#8a6421 0%,#f3dca0 22%,#c89a45 45%,#fff0c4 62%,#a87a2c 82%,#e9c57a 100%);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--red-d);color:var(--cream);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- stage ---------- */
+.hero{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;padding:22px max(4vw,18px) 0;
+  background:radial-gradient(60% 50% at 50% 46%,rgba(255,200,120,.22),rgba(255,200,120,0) 70%),radial-gradient(120% 90% at 50% 30%,var(--red-2) 0%,var(--red) 38%,#5e0914 78%,var(--red-d) 100%)}
+.hero::before,.footer::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--noise);opacity:.22;mix-blend-mode:overlay;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--gold-l)}
+.top .brand{display:flex;align-items:center;gap:10px}
+.top .brand svg{width:22px;height:22px}
+.top .count{padding:6px 14px;border:1px solid rgba(243,220,160,.45);border-radius:999px;white-space:nowrap}
+.stage{position:relative;flex:1;display:grid;justify-items:center;align-content:center;padding:clamp(24px,4vh,48px) 0 0}
+.script{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.04em;line-height:1}
+.over{position:relative;z-index:2;margin:0 0 .04em;font-size:clamp(26px,4.2vw,54px);font-weight:500;letter-spacing:-.02em;
+  background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+h1{position:relative;z-index:1;margin:0;font:700 clamp(84px,21vw,290px)/.84 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.065em;color:var(--cream);
+  text-shadow:0 18px 60px rgba(40,0,6,.45);white-space:nowrap}
+.globe{position:relative;z-index:3;width:clamp(250px,36vw,410px);margin-top:calc(clamp(84px,21vw,290px) * -.2);cursor:pointer;transform-origin:50% 92%;-webkit-tap-highlight-color:transparent;outline:none}
+.globe:focus-visible .sphere{box-shadow:0 0 0 4px var(--gold-l)}
+.globe.shake{animation:shake .95s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%{transform:rotate(-9deg)}25%{transform:rotate(8deg)}42%{transform:rotate(-6deg)}60%{transform:rotate(4deg)}78%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.sphere{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#cfe3ef;transform:translateZ(0)}
+.sphere img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transform-origin:57% 38%}
+.sphere canvas{position:absolute;inset:0;width:100%;height:100%}
+.drift{position:absolute;left:-6%;right:-6%;bottom:-8%;height:30%;border-radius:50% 50% 0 0/60% 60% 0 0;background:radial-gradient(120% 90% at 50% 0%,#fff 0%,#eef4fa 55%,#cddbe8 100%);box-shadow:0 -6px 18px rgba(255,255,255,.55)}
+.drift::before,.drift::after{content:"";position:absolute;top:-16%;width:34%;height:46%;border-radius:50%;background:#fff}
+.drift::before{left:14%}.drift::after{right:20%;top:-10%;width:26%}
+.glass{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(38% 28% at 31% 22%,rgba(255,255,255,.72),rgba(255,255,255,0) 70%),radial-gradient(16% 40% at 86% 58%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 46%,rgba(170,210,255,0) 56%,rgba(170,210,255,.16) 78%,rgba(30,10,30,.38) 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset -18px -26px 50px rgba(20,0,10,.28),inset 14px 18px 40px rgba(255,255,255,.22)}
+.base{position:relative;z-index:2;width:78%;height:clamp(58px,8.4vw,92px);margin:-13% auto 0;display:grid;place-items:center;
+  clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);background:linear-gradient(180deg,#d9b565 0 9%,#7a5618 9% 12%,transparent 12%),linear-gradient(90deg,#082a1f,#1c5a44 30%,#0f3d2e 55%,#06221a);
+  box-shadow:inset 0 -10px 0 #b38a3c}
+.base span{margin-top:2px;font:700 clamp(13px,1.5vw,17px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shadow{width:80%;height:22px;margin:-6px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(20,0,6,.55),rgba(20,0,6,0))}
+.hint{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--gold-l);opacity:.85;text-align:center}
+.lede{max-width:30em;margin:clamp(18px,3vh,30px) auto 0;text-align:center;font:400 clamp(19px,2vw,22px)/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;color:#fde9dc;text-wrap:balance}
+.cta{display:inline-flex;align-items:center;gap:10px;margin:22px auto 0;padding:14px 26px;border-radius:999px;background:var(--metal);color:#3a2608;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.6)}
+.cta:hover{filter:brightness(1.06)}
+.cta:focus-visible,.seal:focus-visible,.tag a:focus-visible{outline:3px solid var(--gold-l);outline-offset:4px}
+.edge{display:block;width:calc(100% + 2 * max(4vw,18px));max-width:none;height:clamp(60px,9vw,120px);margin:clamp(30px,5vh,56px) calc(-1 * max(4vw,18px)) 0;position:relative;z-index:4}
+
+/* ---------- letter ---------- */
+.paper{position:relative;background:var(--cream);color:var(--ink);padding:clamp(10px,3vw,30px) max(5vw,18px) clamp(56px,8vw,100px);margin-top:-2px}
+.paper::before{content:"";position:absolute;inset:0;background:var(--noise);opacity:.09;pointer-events:none}
+.letter{position:relative;max-width:820px;margin:0 auto}
+.dear{margin:0 0 14px;font-size:clamp(40px,6vw,64px);color:var(--red)}
+.madlib{font:400 clamp(21px,2.5vw,28px)/2.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.015em;color:var(--ink)}
+.madlib p{margin:0 0 6px;text-wrap:pretty}
+.blank{display:inline-block;vertical-align:baseline;position:relative}
+.madlib input{font:700 1em/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.015em;color:var(--red);background:transparent;border:0;border-bottom:2px dashed rgba(142,14,31,.45);border-radius:0;padding:2px 4px 4px;margin:0 2px;outline:none;transition:border-color .2s,background .2s}
+.madlib input::placeholder{color:rgba(138,91,96,.5);font-weight:400}
+.madlib input:focus{border-bottom:2px solid var(--red);background:rgba(216,177,106,.14)}
+.w-name{width:7.5em}.w-item{width:13em}.w-link{width:15em}.w-note{width:12em}
+.opt{font:700 13px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted);letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.sign{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.sign .sig{min-height:1em;font-size:clamp(30px,3.6vw,42px);line-height:1;color:var(--red)}
+.send{display:flex;align-items:center;flex-wrap:wrap;gap:16px 22px;margin-top:clamp(26px,4vw,40px)}
+.seal{display:inline-flex;align-items:center;gap:14px;min-height:60px;padding:8px 28px 8px 8px;border:0;border-radius:999px;background:var(--red);color:var(--cream);
+  font:700 17px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;box-shadow:0 14px 30px rgba(110,10,24,.35),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s,opacity .2s}
+.seal:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(110,10,24,.4)}
+.seal:disabled{opacity:.65;cursor:progress;transform:none}
+.seal svg{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.st{margin:0;font-size:15px;font-weight:700;min-height:1.6em}
+.st.ok{color:#1f6b4b}.st.err{color:var(--red)}
+.fine{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.copyw{min-height:44px;padding:0 18px;border:1.5px solid var(--red);border-radius:999px;background:transparent;color:var(--red);font:700 15px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}
+.copyw:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ---------- tags ---------- */
+.tags{max-width:820px;margin:clamp(56px,8vw,90px) auto 0;position:relative}
+.tags h2{margin:0 0 6px;font:700 clamp(30px,3.8vw,42px)/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.04em;color:var(--ink)}
+.tags .sub{margin:0 0 26px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:28px 22px;list-style:none;margin:0;padding:0}
+.tag{position:relative;padding:46px 22px 22px;background:var(--paper);color:var(--ink);
+  clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%,0 22px);filter:drop-shadow(0 10px 18px rgba(80,10,20,.14));transform:rotate(var(--r,0deg))}
+.tag::before{content:"";position:absolute;top:16px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--cream);box-shadow:inset 0 2px 3px rgba(0,0,0,.25),0 0 0 3px var(--gold)}
+.tag:nth-child(3n+1){--r:-1.6deg}.tag:nth-child(3n+2){--r:1.2deg}.tag:nth-child(3n){--r:-.6deg}
+.tag b{display:block;font:700 21px/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tag .n{display:block;margin-top:6px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.tag a{display:inline-block;margin-top:12px;font-size:14px;font-weight:800;color:var(--red);text-decoration:none;border-bottom:1.5px solid rgba(142,14,31,.35)}
+.tag time{position:absolute;top:14px;right:22px;font-size:13px;color:var(--muted)}
+.empty{padding:26px;border:1.5px dashed rgba(142,14,31,.3);border-radius:16px;color:var(--muted);text-align:center;font-size:15px}
+
+/* ---------- footer ---------- */
+.footer{position:relative;isolation:isolate;margin-top:-2px;background:radial-gradient(90% 120% at 50% 0%,var(--red) 0%,var(--red-d) 100%);text-align:center;padding:0 0 46px}
+.footer .edge{width:100%;margin:0 0 10px;transform:scaleY(-1)}
+.footer .script{margin:0;padding-bottom:.08em;font-size:clamp(46px,9vw,112px);background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.footer p.small{margin:6px 0 0;color:#f3c9c9;font-size:14px}
+[hidden]{display:none!important}
+
+@media(max-width:640px){
+  .top .brand span{display:none}
+  .globe{width:min(78vw,340px)}
+  .madlib{line-height:1.7}
+  .madlib .blank,.madlib input{display:block;width:100%;margin:2px 0 12px}
+  .opt{display:block;margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.globe.shake{animation:none}.seal,.seal:hover{transition:none;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <nav class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M12 5l-2-2m2 2 2-2m-2 16-2 2m2-2 2 2" fill="none" stroke="#f3dca0" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Ježiškova pošta</span>
+    </div>
+    <span class="count" id="count"></span>
+  </nav>
+
+  <div class="stage">
+    <p class="script over" aria-hidden="true">Vianočný</p>
+    <h1><span class="sr">Vianočný </span>Wishlist</h1>
+    <div class="globe" id="globe" role="button" tabindex="0" aria-label="Zatriasť snežnou guľou">
+      <div class="sphere">
+        <img src="santa.jpg" alt="" width="640" height="639">
+        <canvas id="gsnow"></canvas>
+        <div class="drift"></div>
+        <div class="glass"></div>
+      </div>
+      <div class="base"><span>Veselé Vianoce</span></div>
+      <div class="shadow"></div>
+    </div>
+    <p class="hint">Ťukni na guľu a zatras ňou</p>
+  </div>
+
+  <p class="lede">Ježiško tento rok poslal zástupcu. Napíš mu, čo by ti urobilo radosť, a on sa postará o zvyšok.</p>
+  <a class="cta" href="#list">Napísať list Ježiškovi <span aria-hidden="true">↓</span></a>
+
+  <svg class="edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 74 C60 40 120 46 170 66 C230 90 280 52 340 50 C410 48 440 84 510 80 C580 76 610 34 690 38 C770 42 790 86 870 84 C940 82 980 46 1050 48 C1120 50 1150 88 1220 84 C1290 80 1330 44 1390 52 C1420 56 1432 66 1440 70 V120 H0Z" fill="#fbf1e3"/>
+    <path d="M0 74 C60 40 120 46 170 66 C230 90 280 52 340 50 C410 48 440 84 510 80 C580 76 610 34 690 38 C770 42 790 86 870 84 C940 82 980 46 1050 48 C1120 50 1150 88 1220 84 C1290 80 1330 44 1390 52 C1420 56 1432 66 1440 70" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+  </svg>
+</header>
+
+<main class="paper" id="list">
+  <div class="letter">
+    <p class="script dear">Milý Ježiško,</p>
+    <form id="f" class="madlib" novalidate autocomplete="on">
+      <p>volám sa <span class="blank"><input class="w-name" id="name" name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="tvoje meno" aria-label="Tvoje meno"></span>
+        a tento rok si najviac želám <span class="blank"><input class="w-item" id="item" name="item" type="text" maxlength="200" placeholder="napr. pletený sveter" aria-label="Čo si želáš"></span></p>
+      <p>Nájdeš to tu: <span class="blank"><input class="w-link" id="link" name="link" type="text" inputmode="url" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" aria-label="Odkaz na darček (nepovinné)"></span> <span class="opt">nepovinné</span></p>
+      <p>A aby si netrafil vedľa: <span class="blank"><input class="w-note" id="note" name="note" type="text" maxlength="300" placeholder="veľkosť, farba…" aria-label="Veľkosť, farba alebo poznámka (nepovinné)"></span> <span class="opt">nepovinné</span></p>
+      <p>Ďakujem a sľubujem, že budem dobrá.</p>
+      <div class="sign"><span>S láskou,</span><span class="script sig" id="sig" aria-hidden="true"></span></div>
+
+      <div class="send">
+        <button class="seal" id="send" type="submit">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2c3 0 4 3 7 3.6s6-1.4 8 .8 0 5.4 1.6 8 4.4 2.6 4.4 5.6-2.6 4-3 7 1.8 5.6-.6 7.8-5.6.4-8 2-2.6 4.6-5.4 5.2S24 46 21 45.4 16.6 42 14 40.8s-6 .8-7.8-1.6.4-5.4-.6-8.2S1.8 27 2 24s3-4 3.6-7-1.2-6 1.2-8 5.4.2 8-1S18.6 3 21.6 2.4z" fill="#b3162a"/><circle cx="24" cy="24" r="14" fill="#9a1022"/><circle cx="24" cy="24" r="14" fill="none" stroke="#7a0a19" stroke-width="1.5"/><path d="M24 14v20M15.3 19l17.4 10M15.3 29 32.7 19" stroke="#f0c2c2" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg>
+          <span id="sendTxt">Zapečatiť a odoslať</span>
+        </button>
+        <p class="st" id="st" role="status" aria-live="polite"></p>
+        <button class="copyw" id="copyW" type="button" hidden>Skopírovať prianie</button>
+      </div>
+      <p class="fine">Každé prianie pošli zvlášť, koľko len chceš. List dostane iba ten, kto ti poslal tento odkaz.</p>
+    </form>
+  </div>
+
+  <section class="tags" id="tagsBox" aria-labelledby="tagsH" hidden>
+    <h2 id="tagsH">Už odoslané Ježiškovi</h2>
+    <p class="sub">Tvoje priania z tohto zariadenia.</p>
+    <ul class="grid" id="tags"></ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <svg class="edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 74 C60 40 120 46 170 66 C230 90 280 52 340 50 C410 48 440 84 510 80 C580 76 610 34 690 38 C770 42 790 86 870 84 C940 82 980 46 1050 48 C1120 50 1150 88 1220 84 C1290 80 1330 44 1390 52 C1420 56 1432 66 1440 70 V120 H0Z" fill="#fbf1e3"/>
+  </svg>
+  <p class="script">Veselé Vianoce</p>
+  <p class="small">a šťastný nový rok</p>
+</footer>
+
+<script>
+{
+/* Where wishes are delivered (FormSubmit emails each one). */
+const ENDPOINT = 'https://formsubmit.co/ajax/' + ['andrejkazimir.sk', 'gmail.com'].join('@');
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- countdown ---------- */
+{
+  const n = new Date(), y = n.getFullYear();
+  const d = Math.round((new Date(y, 11, 24) - new Date(y, n.getMonth(), n.getDate())) / 864e5);
+  $('#count').textContent = d >= 5 ? `Štedrý deň o ${d} dní` : d >= 2 ? `Štedrý deň o ${d} dni` : d === 1 ? 'Štedrý deň je zajtra' : d === 0 ? 'Dnes je Štedrý deň' : 'Veselé Vianoce';
+}
+
+/* ---------- snow: page + inside the globe ---------- */
+const cv = $('#snow'), cx = cv.getContext('2d');
+const gc = $('#gsnow'), gx = gc.getContext('2d');
+const globe = $('#globe');
+let W = 0, H = 0, GW = 0, GH = 0, flakes = [], inner = [], t = 0;
+const mkFlake = any => {
+  const big = Math.random() < .06;
+  return {x: Math.random() * W, y: any ? Math.random() * H : -12, r: big ? 4 + Math.random() * 4 : .6 + Math.random() * 2.2,
+    s: big ? .35 + Math.random() * .25 : .18 + Math.random() * .42, w: Math.random() * 6.28, ws: .003 + Math.random() * .009,
+    a: big ? .1 + Math.random() * .12 : .35 + Math.random() * .55, big};
+};
+const mkInner = any => ({x: Math.random() * GW, y: any ? Math.random() * GH * .8 : -4, vx: 0, vy: .12 + Math.random() * .2, r: .7 + Math.random() * 1.9, a: .7 + Math.random() * .3});
+function size(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(180, Math.max(60, W * H / 8000)));
+  while (flakes.length < n) flakes.push(mkFlake(true));
+  flakes.length = n;
+  const r = gc.getBoundingClientRect();
+  GW = r.width; GH = r.height;
+  gc.width = GW * dpr; gc.height = GH * dpr; gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!inner.length) for (let i = 0; i < 110; i++) inner.push(mkInner(true));
+  if (reduce) draw();
+}
+function draw(){
+  cx.clearRect(0, 0, W, H);
+  for (const f of flakes) {
+    if (f.big) {
+      const g = cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      g.addColorStop(0, `rgba(255,255,255,${f.a})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    } else {
+      cx.fillStyle = `rgba(255,255,255,${f.a})`; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    }
+  }
+  gx.clearRect(0, 0, GW, GH);
+  gx.fillStyle = '#fff';
+  for (const p of inner) { gx.globalAlpha = p.a; gx.beginPath(); gx.arc(p.x, p.y, p.r, 0, 6.283); gx.fill(); }
+  gx.globalAlpha = 1;
+}
+function step(){
+  t += .016;
+  for (const f of flakes) {
+    f.y += f.s * (.7 + f.r * .3); f.w += f.ws; f.x += Math.sin(f.w) * .4;
+    if (f.y > H + 12 || f.x < -14 || f.x > W + 14) Object.assign(f, mkFlake(false));
+  }
+  const floor = GH * .8;
+  for (const p of inner) {
+    p.vy += .018; p.vx += Math.sin(t * 1.3 + p.y * .04) * .012;
+    p.vx *= .965; p.vy *= .965;
+    const term = .16 + p.r * .09; if (p.vy > term) p.vy = Math.max(term, p.vy * .9);
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 2) { p.x = 2; p.vx = Math.abs(p.vx) * .6; }
+    if (p.x > GW - 2) { p.x = GW - 2; p.vx = -Math.abs(p.vx) * .6; }
+    if (p.y < 2) { p.y = 2; p.vy = Math.abs(p.vy) * .5; }
+    if (p.y > floor) Object.assign(p, mkInner(false));
+  }
+  draw();
+  requestAnimationFrame(step);
+}
+function shake(){
+  if (reduce) return;
+  for (const p of inner) { p.vx = (Math.random() - .5) * 7; p.vy = -(1.5 + Math.random() * 4.5); }
+  globe.classList.remove('shake'); void globe.offsetWidth; globe.classList.add('shake');
+}
+globe.addEventListener('click', shake);
+globe.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shake(); } });
+addEventListener('resize', size);
+size();
+if (!reduce) { requestAnimationFrame(step); setTimeout(shake, 900); }
+
+/* ---------- letter ---------- */
+const f = $('#f'), btn = $('#send'), btnTxt = $('#sendTxt');
+let sent = store.get('wl-sent', []), busy = false;
+const say = (txt, k) => { const s = $('#st'); s.textContent = txt; s.className = 'st ' + (k || ''); };
+const normLink = v => { v = v.trim(); if (!v) return ''; if (!/^[a-z]+:\/\//i.test(v) && /^[^\s/]+\.[a-z]{2,}([\/?#].*)?$/i.test(v)) v = 'https://' + v; return v; };
+const fmtD = ts => new Date(ts).toLocaleDateString('sk-SK', {day: 'numeric', month: 'numeric'});
+
+function renderTags(){
+  $('#tagsBox').hidden = !sent.length;
+  $('#tags').innerHTML = sent.length ? sent.slice().reverse().map(w => {
+    let link = '';
+    if (/^https?:\/\/\S+$/i.test(w.link)) { let h = 'odkaz'; try { h = new URL(w.link).hostname.replace(/^www\./, ''); } catch (e) {} link = `<a href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">${esc(h)} ↗</a>`; }
+    return `<li class="tag"><time>${esc(fmtD(w.at))}</time><b>${esc(w.item)}</b>${w.note ? `<span class="n">${esc(w.note)}</span>` : ''}${link}</li>`;
+  }).join('') : '<li class="empty">Zatiaľ nič. Prvé prianie napíš do listu vyššie.</li>';
+}
+
+const nameIn = $('#name'), sig = $('#sig');
+nameIn.value = store.get('wl-name', '');
+const syncSig = () => { sig.textContent = nameIn.value.trim(); };
+nameIn.addEventListener('input', syncSig); syncSig();
+
+async function deliver(w){
+  const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(ENDPOINT, {method: 'POST', signal: ctl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({
+        _subject: `Vianočné prianie od ${w.name}: ${w.item}`.slice(0, 150),
+        _template: 'table',
+        Meno: w.name, Prianie: w.item, Odkaz: w.link || '—', Poznámka: w.note || '—'
+      })});
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || ('HTTP ' + r.status));
+  } finally { clearTimeout(kill); }
+}
+const asText = w => `Vianočné prianie od ${w.name}: ${w.item}${w.note ? ` (${w.note})` : ''}${w.link ? `\n${w.link}` : ''}`;
+let failed = null;
+$('#copyW').addEventListener('click', async () => {
+  if (!failed) return;
+  const txt = asText(failed);
+  try { await navigator.clipboard.writeText(txt); say('Skopírované. Pošli to správou a Ježiško to bude mať.', 'ok'); }
+  catch (e) { window.prompt('Skopíruj si prianie:', txt); }
+});
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const name = nameIn.value.trim(), item = $('#item').value.trim();
+  if (!name) { say('Napíš svoje meno, nech Ježiško vie, komu to nesie.', 'err'); nameIn.focus(); return; }
+  if (!item) { say('Napíš, čo si želáš.', 'err'); $('#item').focus(); return; }
+  const w = {name: name.slice(0, 60), item: item.slice(0, 200), link: normLink($('#link').value).slice(0, 600), note: $('#note').value.trim().slice(0, 300), at: Date.now()};
+  store.set('wl-name', w.name);
+  busy = true; btn.disabled = true; btnTxt.textContent = 'Odosielam…'; say(''); $('#copyW').hidden = true;
+  const slow = setTimeout(() => say('Ježiško má teraz veľa pošty, ešte chvíľku…'), 5000);
+  try {
+    await deliver(w);
+    sent = [...sent, w]; store.set('wl-sent', sent); renderTags();
+    ['item', 'link', 'note'].forEach(id => $('#' + id).value = '');
+    say('Zapečatené a odoslané! Môžeš napísať ďalšie.', 'ok');
+    shake();
+    $('#item').focus();
+  } catch (err) {
+    console.error(err);
+    failed = w; $('#copyW').hidden = false;
+    say('Nepodarilo sa odoslať. Skús to znova o chvíľu, alebo si prianie skopíruj a pošli správou.', 'err');
+  }
+  clearTimeout(slow);
+  busy = false; btn.disabled = false; btnTxt.textContent = 'Zapečatiť a odoslať';
+});
+
+renderTags();
+}
+</script>
+</body>
+</html>
