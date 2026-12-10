@@ -210,6 +210,8 @@ h1{position:relative;z-index:1;margin:0;font:700 clamp(84px,21vw,290px)/.84 "Hel
 {
 /* Where wishes are delivered (FormSubmit emails each one). */
 /* Google Apps Script web app that emails each wish from the owner's own Gmail. */
+/* E-mails started arriving at this moment; wishes saved earlier in a visitor's browser are delivered once more. */
+const RESEND_BEFORE = 1796939245000;
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz3g8NoA1d2uw4MbyCzjqW711W-7d55ugvxcfH5SQ1lQtOgE6IsJluKw9x8lediXSv2/exec';
 
 const $ = s => document.querySelector(s);
@@ -338,7 +340,7 @@ async function deliver(w){
     if (!r.ok || j.success !== true) throw new Error(j.message || ('HTTP ' + r.status));
   } finally { clearTimeout(kill); }
 }
-const setState = (id, state) => { sent = sent.map(x => x.id === id ? {...x, state} : x); save(); renderTags(); };
+const setState = (id, state) => { sent = sent.map(x => x.id === id ? {...x, state, ...(state === 'ok' ? {okAt: Date.now()} : {})} : x); save(); renderTags(); };
 function track(p, w){
   p.then(() => setState(w.id, 'ok'), err => {
     console.error(err); setState(w.id, 'fail');
@@ -373,10 +375,11 @@ f.addEventListener('submit', async e => {
   const p = deliver(w);
   const first = await Promise.race([p.then(() => 'ok', err => { console.error(err); return 'fail'; }), new Promise(r => setTimeout(() => r('slow'), 6000))]);
   if (first === 'fail') {
+    w.state = 'fail'; sent = [...sent, w]; save(); renderTags();
     failed = w; $('#copyW').hidden = false;
     say('Nepodarilo sa odoslať. Skontroluj internet a skús to znova, alebo si prianie skopíruj a pošli správou.', 'err');
   } else {
-    w.state = first === 'ok' ? 'ok' : 'pending';
+    w.state = first === 'ok' ? 'ok' : 'pending'; if (first === 'ok') w.okAt = Date.now();
     sent = [...sent, w]; save(); renderTags();
     if (first === 'slow') track(p, w);
     ['item', 'link', 'note'].forEach(id => $('#' + id).value = '');
@@ -387,7 +390,21 @@ f.addEventListener('submit', async e => {
   busy = false; btn.disabled = false; btnTxt.textContent = 'Zapečatiť a odoslať';
 });
 
+async function resendOld(){
+  const old = sent.filter(w => w.at < RESEND_BEFORE && !(w.okAt > RESEND_BEFORE));
+  if (!old.length) return;
+  say('Doposielam priania, ktoré sa predtým nedoručili…');
+  let ok = 0;
+  for (const w of old) {
+    setState(w.id, 'pending');
+    try { await deliver(w); setState(w.id, 'ok'); ok++; }
+    catch (err) { console.error(err); setState(w.id, 'fail'); }
+  }
+  say(ok === old.length ? 'Staršie priania sú doručené.' : 'Niektoré staršie priania sa nepodarilo doručiť, klikni pri nich na Poslať znova.', ok === old.length ? 'ok' : 'err');
+}
+
 renderTags();
+resendOld();
 }
 </script>
 </body>
