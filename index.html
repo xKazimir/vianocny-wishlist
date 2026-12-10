@@ -209,8 +209,8 @@ h1{position:relative;z-index:1;margin:0;font:700 clamp(84px,21vw,290px)/.84 "Hel
 <script>
 {
 /* Where wishes are delivered (FormSubmit emails each one). */
-const ENDPOINT = 'https://api.web3forms.com/submit';
-const ACCESS_KEY = 'cc3e3f85-35c3-4b38-8928-76bf0503e76d'; /* Web3Forms public access key */
+/* Google Apps Script web app that emails each wish from the owner's own Gmail. */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz3g8NoA1d2uw4MbyCzjqW711W-7d55ugvxcfH5SQ1lQtOgE6IsJluKw9x8lediXSv2/exec';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -331,15 +331,11 @@ nameIn.addEventListener('input', syncSig); syncSig();
 async function deliver(w){
   const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 90000);
   try {
-    const r = await fetch(ENDPOINT, {method: 'POST', signal: ctl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-      body: JSON.stringify({
-        access_key: ACCESS_KEY,
-        subject: `Vianočné prianie od ${w.name}: ${w.item}`.slice(0, 150),
-        from_name: 'Vianočný wishlist',
-        Meno: w.name, Prianie: w.item, Odkaz: w.link || '—', 'Poznámka': w.note || '—'
-      })});
+    /* text/plain keeps this a simple request (no CORS preflight), which Apps Script needs */
+    const r = await fetch(ENDPOINT, {method: 'POST', signal: ctl.signal, headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({Meno: w.name, Prianie: w.item, Odkaz: w.link, Poznamka: w.note})});
     let j = {}; try { j = await r.json(); } catch (e) {}
-    if (!r.ok || j.success !== true) throw new Error(j.message || (j.body && j.body.message) || ('HTTP ' + r.status));
+    if (!r.ok || j.success !== true) throw new Error(j.message || ('HTTP ' + r.status));
   } finally { clearTimeout(kill); }
 }
 const setState = (id, state) => { sent = sent.map(x => x.id === id ? {...x, state} : x); save(); renderTags(); };
